@@ -11,7 +11,6 @@ from cartopy.mpl.ticker import (LongitudeFormatter, LatitudeFormatter,LatitudeLo
 from scipy.stats import wasserstein_distance
 import os
 import cf
-import pickle
 import numpy as np
 import numpy.ma as ma
 import time
@@ -31,7 +30,8 @@ select_source=[1,3,4,5,6]
 selected_species='NOx'
 # Select y axis for vertical profile plots (in km):
 yplot = [0,13.9]
-xplot1 = 205 # 510  for NOx?
+# Change xplot1 for specifix xaxis for vertical plots; None for default
+xplot1 = None
 # Select which plots to make
 l_plot_map=False ; l_mapdiff=False 
 l_plot_hist=True
@@ -52,7 +52,6 @@ l_subset_alts=True ; selected_alts=[5,11]
 # ADDITIONAL INPUT
 #################################
 # Select plotting region (for map)
-#plot_region=[-179.9,179.9,-90,90] ; coastline_res='110m'
 plot_region=[0,360,-90,90] ; coastline_res='110m'
 if select_source[0] == 0 and selected_species == "NOx":
     plot_region=[210,30,0,90]
@@ -100,9 +99,9 @@ col4 = ["#0072B2","#E69F00","#009E73","#CC79A7"]
 if selected_species.startswith("Ozone"):
     if l_subset_lats and sum(selected_lats) == 0:
         # Set plotting and histogram variables
-        xplot= [0,150] ;maxdensity=0.06 ; maxdensity_all=0.04
+        xplot= [0,145] ;maxdensity=0.06 ; maxdensity_all=0.04
     else:
-        xplot= [0,180] ;maxdensity=0.04 ; maxdensity_all=0.015
+        xplot= [0,145] ;maxdensity=0.04 ; maxdensity_all=0.015
     # overwrite range of x plot in histograms and vertical profile
     if xplot1 is not None:
         xplot[1]=xplot1
@@ -112,9 +111,9 @@ if selected_species.startswith("Ozone"):
 ### NOx    
 if selected_species.startswith("NOx"):
     if l_subset_lats and sum(selected_lats) == 0:
-        xplot= [0,150] ;maxdensity=0.09 ; maxdensity_all=0.03
+        xplot= [0,205] ;maxdensity=0.09 ; maxdensity_all=0.03
     else:
-        xplot= [0,150] ;maxdensity=0.09 ; maxdensity_all=0.02
+        xplot= [0,205] ;maxdensity=0.09 ; maxdensity_all=0.02
     # overwrite range of x plot in histograms and vertical profile
     if xplot1 is not None:
         xplot[1]=xplot1
@@ -155,8 +154,7 @@ if selected_species == 'Ozone':
     var[0]='O3' ; vunits[0]=' (ppbv)' ; vfactor[0]=1. ; vmin[0]=0 ; vmax[0]=None
 if selected_species == 'NOx':
     var[0]='NOx' ; vunits[0]=' (pptv)' ; vfactor[0]=1. ; vmin[0]=0 ; vmax[0]=None
-vcol[0]='#4d4d4d' ; vline[0]='-'
-vcol[0]='#1a1a1a'
+vcol[0]='#1a1a1a' ; vline[0]='-'
 l_ungridded[0]=True 
 
 # 1.
@@ -165,9 +163,6 @@ if selected_species == 'Ozone':
     var[1]='O3' ; vunits[1]=' (ppbv)' ; vfactor[1]=1. ; vmin[1]=0
 if selected_species == 'NOx':
     var[1]='NOx'         ; vunits[1]=' (pptv)' ; vfactor[1]=1.e3 ; vmin[1]=0
-#var[1]='co_picarro' ; vunits[1]=' (ppbv)' ; vfactor[1]=1. ; vmin[1]=0
-#var[1]='no'         ; vunits[1]=' (ppbv)' ; vfactor[1]=1. ; vmin[1]=0
-#var[1]='no2'         ; vunits[1]=' (ppbv)' ; vfactor[1]=1. ; vmin[1]=0
 vcol[1]='#1a1a1a'; vline[1]='-'
 l_ungridded[1]=True 
 
@@ -224,23 +219,6 @@ if selected_species.startswith("NOx"):
 vline[6]='-' ; vcol[6]=col4[2]
 l_ungridded[6]=True
 
-# 7.
-source[7]='dy751'; vlabel[7]='CS-ZANE'
-if selected_species.startswith("Ozone"):
-    var[7]='34001'  ; vunits[7]=' (ppbv)' ; vfactor[7]=1.e9/1.657 ;vmin[7]=0 ;vmax[7]=None
-if selected_species.startswith("NOx"):
-    var[7]='_NOx' ; vunits[7]=' (pptv)' ; vfactor[7]=1. ;vmin[7]=0.
-vcol[7]='#d95f02' ; vline[7]='--'
-l_ungridded[7]=True
-
-# 8.
-source[8]='dz840'; vlabel[8]='CS-GAIA'
-if selected_species.startswith("Ozone"):
-    var[8]='34001'  ; vunits[8]=' (ppbv)' ; vfactor[8]=1.e9/1.657 ;vmin[8]=0 ;vmax[8]=None
-if selected_species.startswith("NOx"):
-    var[8]='_NOx' ; vunits[8]=' (pptv)' ; vfactor[8]=1. ;vmin[8]=0.
-vcol[8]='#7570b3' ; vline[8]='--'
-l_ungridded[8]=True
 ###############################################################################
 
 
@@ -311,9 +289,7 @@ for nn in range(len(select_source)):
     # READ DATA
     # Define input filename and read input file
     infile = sorted(glob.glob(inputdir+'*'+source[n]+'*'+var[n]+'*.nc'))
-    #infile=inputdir+'*'+source[n]+'*'+var[n]+'*.nc'
     t0=time.time()
-    #rdata=pickle.load(open(infile, "rb"))
     rdata=cf.read(infile)
     rdata=rdata.concatenate()
     t1=time.time()
@@ -343,10 +319,6 @@ for nn in range(len(select_source)):
     # Remove values above a set maximum
     if vmax[n] is not None:
         rdata=rdata.where(rdata.array >= vmax[n], cf.masked)
-    # Remove 5% of outliers (belove/above the 2.5th/97.5th %iles)
-    #low,high=np.percentile(rdata.array.compressed(), [2.5, 97.5])
-    #rdata=rdata.where(rdata.array <= low, cf.masked)
-    #rdata=rdata.where(rdata.array >= high, cf.masked)
 
     # Remove nans by adding mask instead
     rdata = rdata.where(np.isnan(rdata.array), cf.masked)
@@ -356,8 +328,6 @@ for nn in range(len(select_source)):
 
     if 'obs_mask' in locals():
         rdata[obs_mask]=cf.masked
-        #rdata.coordinate('latitude').array  #MRR?
-        #note this masks the array part but not the coords! might not make a difference. Now masked below
     else:
         nan_mask = np.isnan(rdata.array.data)
         rdata[nan_mask]=cf.masked
@@ -421,7 +391,6 @@ for nn in range(len(select_source)):
     fig = plt.figure(figsize=(8, 11))
     # Define Axes (ax1) and choose cartopy projection for map 
     ax1 = plt.axes(projection=ccrs.EqualEarth(central_longitude=300))
-    #ax1 = plt.axes(projection=ccrs.PlateCarree(central_longitude=300))
     
     # Add cartopy features
     if selected_species == 'Ozone':
@@ -430,14 +399,9 @@ for nn in range(len(select_source)):
         ax1.add_feature(cartopy.feature.OCEAN)
 
     ax1.add_feature(cartopy.feature.LAND, color='grey')    # optional: edgecolor='black'
-    # Or add bluemarble background
-    #ax1.bluemarble()
-    # Or add stock image
-    #ax1.stock_img()
     # Add coastlines
     ax1.coastlines(resolution=coastline_res)  # coastline resolution options are '110m', '50m', '10m'
     # Define region to plot as [lon1,lon2,lat1,lat2] (default=global plot)
-    #ax1.set_extent(plot_region, crs=ccrs.PlateCarree())
     ax1.set_global()
     # Set title for the plot
     ax1.set_title(title_map)
@@ -456,7 +420,7 @@ for nn in range(len(select_source)):
         clrmap = matplotlib.colors.ListedColormap(vscale)
         mydata = ndata
 
-# get discrete colormap
+    # get discrete colormap
     norm = matplotlib.colors.BoundaryNorm(mylev, clrmap.N, extend='both')
 
     # Add data
@@ -469,7 +433,7 @@ for nn in range(len(select_source)):
         ax1.text(-0.05, 1.05,extra_label,transform=ax1.transAxes,ha="left", va="top",fontsize=24)
 
 
-    #add colorbar as a separate axes
+    # add colorbar as a separate axes
     ax2 = fig.add_axes(pos2)
     cb2 = matplotlib.colorbar.ColorbarBase(ax2, cmap=clrmap,
                                 norm=norm,
@@ -479,7 +443,6 @@ for nn in range(len(select_source)):
 
     if l_plot_map:
         plt.savefig(outdir+outmap+'.png',dpi=300,bbox_inches='tight')
-    #    plt.savefig(outdir+"SVG/"+outmap+'.svg',bbox_inches='tight')
     #################################################################################################
 
     # Create mean vertical profile
@@ -491,7 +454,6 @@ for nn in range(len(select_source)):
          # Define local variables (specfic to data source)
          vdatan=[np.nan]*n_lev
          pzn=[np.nan]* n_lev ; vpn=[np.nan]*n_lev
-         #stdn=[None]*n_lev ; cvn=[None]*n_lev 
          q25n=[np.nan]*n_lev ;q50n=[np.nan]*n_lev ; q75n =[np.nan]*n_lev
          pdfn=[np.nan]*n_lev
         
@@ -506,7 +468,6 @@ for nn in range(len(select_source)):
                  upper=selected_alts[0]*1e3+upper
 
              # Find index for all altitudes in the band
-             #zcoord=rdata.coordinate('altitude').array
              select_alt = (alt >= lower) & (alt <= upper)
              
              # Check that there are points within the band
@@ -517,9 +478,6 @@ for nn in range(len(select_source)):
                  # calculate probability density
                  hbins = np.arange(binstart, binend + binsize, binsize)
                  pdfn[z], bin_edges = np.histogram(rdata_band.compressed(), bins=hbins, density=True)
-                 # calculate number of populated bins (excluding bins with population less than 10% of max populated bin)
-###                 #nbins=sum(pdfn[z]> max(pdfn[z])*0.10)
-                 # calculate number of populated bins
                  nbins=sum(pdfn[z]> 0.0)
 
                  # Only consider this altitude band if the number of data points is
@@ -549,9 +507,6 @@ for nn in range(len(select_source)):
          if l_subset_alts:
              pz[n]=[x+selected_alts[0] if (x is not None) else None for x in pz[n] ]
          vp[n]=[x for x in vpn]
-         #sd[n]=[x for x in stdn if x is not None]
-         #se[n]=[x for x in stderr if x is not None]
-         #cv[n]=[x for x in cvn if x is not None]
          q25[n]=[x for x in q25n]
          q50[n]=[x for x in q50n]
          q75[n]=[x for x in q75n]
@@ -592,14 +547,9 @@ for nn in range(len(select_source)):
         if hdata[z] is not np.nan:
             # Plot histogram
             pdf_temp=ax.hist(hdata[z].compressed(),bins=hbins,density=True,alpha=0.4,facecolor=vcol[n],label=label+' ('+str(hdata[z].count())+' points)')# edgecolor=vcol[n],linewidth=1)
-            #ax.stairs(pdf[n],hbins,fill=True,edgecolor=vcol[n],alpha=0.4,facecolor=vcol[n],label=label)
 #            # Overplot mean value
             mean_val = np.nanmean(hdata[z])
-#            ax.axvline(mean_val,color='k',linestyle=vline[n],linewidth=1.5)
             # Overplot median value and interquartile range
-###            if n == 1:
-###                # Remove nan first (e.g. ATom)
-###                hdata[z] = hdata[z][~np.isnan(hdata[z].compressed())]
             median_val = np.percentile(hdata[z].compressed(), [50])
             p25_val = np.percentile(hdata[z].compressed(), [25])
             p75_val = np.percentile(hdata[z].compressed(), [75])
@@ -607,7 +557,6 @@ for nn in range(len(select_source)):
             ax.axvline(p25_val,color=vcol[n],linestyle=':',linewidth=1.5)
             ax.axvline(p75_val,color=vcol[n],linestyle=':',linewidth=1.5)
             # Find y limit
-            #maxdensity=max(pdf_temp[0])+0.1*max(pdf_temp[0]); calculate ylim interactively
             print(z,pz[n][z],"MEAN=",mean_val,"MEDIAN=",median_val)
 
         ax.legend(loc='upper right',fontsize=10)
@@ -617,12 +566,9 @@ for nn in range(len(select_source)):
             ax.set_ylim(1.1e-3, maxdensity)
             ax.set_ylabel("")
             ax.tick_params(axis='y', labelsize=4)
-            #ax.set_yticks([]) #MRR use this line if you want to remove y ticks
             if l_use_log:
                 # If using a log scale (and want to remove y values), use the 3 line below
                 ax.set_yscale('log')
-                #ax.yaxis.set_major_locator(NullLocator())
-                #ax.yaxis.set_minor_locator(NullLocator())
                 ax.tick_params(axis='y', labelsize=6)
 
 
@@ -630,9 +576,7 @@ for nn in range(len(select_source)):
             # O3 and CO settings: -------------------
             ax.set_ylim(1e-3, maxdensity)
             ax.set_ylabel("")#, fontsize=8)
-            ax.tick_params(axis='y', labelsize=4) #MRR was commented out
-            #ax.set_yticks([]) #MRR this was uncommented
-            #ax.grid(True)
+            ax.tick_params(axis='y', labelsize=4)
             if l_use_log:
                 # If using a log scale (and want to remove y values), use the 3 line below
                 ax.set_yscale('log')
@@ -645,11 +589,6 @@ for nn in range(len(select_source)):
         for ax in subp[:-1]:
             ax.tick_params(labelbottom=False)
 
-    # Common x-axis settings
-    # Set logarithmic scale and formatting of axies labels
-    # ax.set_xscale('log')
-    # ax.xaxis.set_major_formatter(ScalarFormatter())
-    
     # ---------------------
     subp[-1].set_xlim(1, binend)
     ax.xaxis.set_major_formatter(ScalarFormatter())
@@ -667,7 +606,6 @@ for nn in range(len(select_source)):
   
     if l_plot_hist and l_plot_stacked_hist:
         plt.savefig(outdir+outpdf+'_stacked.png', dpi=300, bbox_inches='tight')
-        #plt.savefig(outdir+"SVG/"+outpdf+'_stacked.svg', bbox_inches='tight')
    
     #################################################################################################
 
@@ -690,23 +628,16 @@ for nn in range(len(select_source)):
             ax1.fill_betweenx(pz[n],q25[n],q75[n],alpha=0.2, color=vcol[n], edgecolor=None)
         else:
             if source[n] == 'BS_v3.4.1' or source[n] == 'FAAM' or source[n] == 'ATom' or source[n] == 'IAGOS':
-#                ax1.errorbar(vp[n],pz[n],xerr=iqr,capsize=4,color=vcol[n])
                 ax1.errorbar(q50[n],pz[n],xerr=iqr,capsize=4,color=vcol[n])
-                #ax1.plot(np.array(q25[n]),pz[n],linestyle=':',color=vcol[n])
-                #ax1.plot(np.array(q75[n]),pz[n],linestyle=':',color=vcol[n])
                 # save iqr for later
                 obs_iqr = iqr.copy()
             else:
                 ax1.fill_betweenx(pz[n],q25[n],q75[n],alpha=0.2, color=vcol[n], edgecolor=None)
 
     if l_marker:
-#        # Mean
-#        ax1.plot(vp[n],pz[n], marker='o',markersize=5,linestyle=vline[n],color=vcol[n],label=vlabel[n]+' mean')
         # Median
         ax1.plot(q50[n],pz[n], marker='o',markersize=5,linestyle=vline[n],color=vcol[n],label=vlabel[n])
     else:
-#        # Mean
-#        ax1.plot(vp[n],pz[n], vline[n], color=vcol[n],linewidth=2.0,label=vlabel[n])
         # Median
         ax1.plot(q50[n],pz[n], vline[n], color=vcol[n],linewidth=2.0,label=vlabel[n])
 
@@ -716,7 +647,6 @@ if select_source[0] in [0,1,2]:
     ax1.plot(q50[o],pz[o], vline[o], color=vcol[o],linewidth=2.0)
     ax1.errorbar(q50[o],pz[o],xerr=obs_iqr,capsize=4,color=vcol[o])
 
-#ax1.set_xscale('log')
 ax1.set_xlim(xplot[0],xplot[1])
 ax1.set_ylim(yplot[0],yplot[1])
 # 
@@ -732,7 +662,6 @@ else:
 
 if l_plot_VP:
     plt.savefig(outdir+outfile+'.png',dpi=300,bbox_inches='tight')
-    #plt.savefig(outdir+"SVG/"+outfile+'.svg',bbox_inches='tight')
 
 
 #################################################################################################
@@ -776,7 +705,6 @@ if l_plot_hist and l_plot_one_hist:
     ax1.set_ylabel("Probability Density Function",fontsize=12,x=0.05)
     
     plt.savefig(outdir+outfile_pdf+'_all.png',dpi=300,bbox_inches='tight')
-    #plt.savefig(outdir+"SVG/"+outfile_pdf+'_all.svg',bbox_inches='tight')
 
 
 #################################################################################################
@@ -842,7 +770,6 @@ if l_plot_one_hist:
 
         violin_data.append(data_model)
         violin_labels.append(vlabel[n])
-#        violin_labels.append(vlabel[n] + "\n" + add_label)
         violin_overlap.append(f"{overlap:.2f}") 
         violin_colours.append(vcol[n])
         violin_lines.append(vline[n])
@@ -945,5 +872,4 @@ if l_plot_one_hist:
 
     plt.savefig(outdir + outfile_vio + "_all.png",dpi=300,bbox_inches="tight")
 
-print(stop)
 

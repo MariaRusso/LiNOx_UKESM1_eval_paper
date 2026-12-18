@@ -43,16 +43,16 @@ vlevs_norm=exp_lev
 # Outdir
 outdir='/gws/ssde/j25a/ukca/vol2/mrrusso/LiNOx_paper/Plots/'
 # Select which gridded data to read/plot (see data_source)
-select_source=[3,2]
+select_source=[1]
 # Select start/end year for analysis
-l_timeslice=True ; start_t='2010-1-01' ; end_t='2020-12-31' ; l_seasonal=False
+l_timeslice=False ; start_t='2010-1-01' ; end_t='2020-12-31' ; l_seasonal=False
 # Select if adding mean or total label (for selected latitudes) at bottom/right of plot
 add_label=True; l_label='Total' ; selected_lats=[-90,90] 
 # Select to add additional letter label
-l_extra_label=True ; extra_label= ['b)','g)','d)','f)']   #['a)','h)','c)','e)']
+l_extra_label=True ; extra_label= ['a)','g)','c)','f)']   #['a)','h)','c)','e)']
 # Select for difference (0-1)
 l_diff = False ; vlev_factor=1
-l_ratio= True
+l_ratio= False
 ############################################################################
 ############################################################################
 
@@ -61,159 +61,38 @@ vunits=[None]*20; vfactor=[None]*20; vunits_integrated=[None]*20; vfactor_integr
 vscale=[None]*20; vlevs=[None]*20; vpos=[None]*20; vslice=[None]*20; l_integrate_vert=[None]*20
 vcol=[None]*20; vline=[None]*20
 
-# 0.
-source[0]='WGLC'
-sourcedir[0]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/WGLC/Timeseries/'
-slabel[0]='WGLC ' 
-var[0]='Strokes' ; vpos[0]=0 
-vunits[0]='Strokes/km2/yr' ; vfactor[0]=365.
-vunits_integrated[0]=' billions strokes/yr' ; vfactor_integrated[0]=1e-9
-vscale[0]=w2b ; vlevs[0]=log_lev
-vslice[0]=[0]   ; l_integrate_vert[0]=False
-vcol[0]='black' ; vline[0]='-'
-
 # 1.
 source[1]='LISOTDr_N96'
-#sourcedir[1]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/LISOTD/High_Res_climatology/'
-#sourcedir[1]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/LISOTD/N96/LISOTD_HR_monthly_clim'
-sourcedir[1]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/LISOTD_2025/NetCDF/flashrate_N96'
+sourcedir[1]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/LISOTD_2025/NetCDF/lisotd_climatology_n96_monthly.nc'
 slabel[1]='LIS-OTD '
 var[1]='Flashes' ; vpos[1]=0
-vunits[1]='Flashes/km2/yr' ; vfactor[1]=1.
-vunits_integrated[1]=' billions flashes/yr' ; vfactor_integrated[1]=1e-9
+vunits[1]=r"Flashes $\cdot \, \mathrm{km}^{-2} \cdot \mathrm{yr}^{-1}$" ; vfactor[1]=1.
+vunits_integrated[1]=r' billions Flashes $\cdot \, \mathrm{yr}^{-1}$' ; vfactor_integrated[1]=1e-9
 vscale[1]=w2b ; vlevs[1]=log_lev
 vslice[1]=[0]   ; l_integrate_vert[1]=False
-vcol[1]='black' ; vline[1]='--'
+vcol[1]='dimgrey' ; vline[1]='-'
 
 # 2.
 source[2]='WGLC_N96'
-sourcedir[2]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/WGLC/N96/wglc_timeseries_n96_monthly'
+sourcedir[2]='/gws/ssde/j25b/vision/mrrusso/Observations_monthly/WGLC/N96/wglc_timeseries_n96_monthly.nc'
 slabel[2]='WGLC '
 var[2]='Strokes' ; vpos[2]=0
-vunits[2]='Strokes/km2/yr' ; vfactor[2]=365.
-vunits_integrated[2]=' billions strokes/yr' ; vfactor_integrated[2]=1e-9
+vunits[2]=r"Strokes $\cdot \, \mathrm{km}^{-2} \cdot \mathrm{yr}^{-1}$" ; vfactor[2]=365.
+vunits_integrated[2]=r' billions Strokes $\cdot \, \mathrm{yr}^{-1}$' ; vfactor_integrated[2]=1e-9
 vscale[2]=w2b ; vlevs[2]=log_lev
 vslice[2]=[0]   ; l_integrate_vert[2]=False
 vcol[2]='black' ; vline[2]='-'
 
-
 # 3.
 source[3]='UKESM1'
-sourcedir[3]='/gws/ssde/j25a/ukca/vol2/mrrusso/LiNOx_paper/Data/100LiNOx/Monthly/LiFlashes/'
-slabel[3]='UKESM1 '#25% LiNOx '
+sourcedir[3]='/gws/ssde/j25a/ukca/vol2/mrrusso/LiNOx_paper/Data/100LiNOx/Monthly/LiFlashes/ukesm1_flash_timeseries_monthly.nc'
+slabel[3]='UKESM1 '
 var[3]='Flashes' ; vpos[3]=0
-vunits[3]=' Flashes/km2/yr' ; vfactor[3]=12
-vunits_integrated[3]=' billions flashes/yr' ; vfactor_integrated[3]=1e-9
+vunits[3]=r"Flashes $\cdot \, \mathrm{km}^{-2} \cdot \mathrm{yr}^{-1}$" ; vfactor[3]=12
+vunits_integrated[3]=r' billions Flashes $\cdot \, \mathrm{yr}^{-1}$' ; vfactor_integrated[3]=1e-9
 vscale[3]=w2b ; vlevs[3]=log_lev
 vslice[3]=[0]   ; l_integrate_vert[3]=False  
 vcol[3]="#CC79A7" ; vline[3]='-'
-
-# 4.
-source[4]='UKESM1_control'
-slabel[4]='UKESM1 cntrl '
-sourcedir[4]='/gws/nopw/j04/ukca_vol2/mrrusso/UKESM1/Monthly/TCO/'
-#source[4]='UKESM1_025xLiNOx'
-#slabel[4]='UKESM1 25% LiNOx '
-#sourcedir[4]='/gws/nopw/j04/ukca_vol2/mrrusso/ct554_cu149_25LiNOx/TCO/'
-var[4]='TCO' ; vpos[4]=0
-vunits[4]=' DU' ; vfactor[4]=1.
-vunits_integrated[4]=' DU' ; vfactor_integrated[4]=1.
-vscale[4]=y2g ; vlevs[4]=[195+x*15 for x in lin_lev]
-vslice[4]=[0]   ; l_integrate_vert[4]=False
-
-# 5.
-source[5]='ea034'
-sourcedir[5]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/ea034/Monthly/TCO/'
-slabel[5]='Adv8 ea034 '
-var[5]='TCO' ; vpos[5]=0
-vunits[5]=' (DU)' ; vfactor[5]=1.
-vunits_integrated[5]=' DU/yr' ; vfactor_integrated[5]=1.
-vscale[5]=y2g ; vlevs[5]=[195+x*15 for x in lin_lev]
-vslice[5]=[0]   ; l_integrate_vert[5]=False
-
-# 6.
-source[6]='eao35'
-sourcedir[6]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/ea035/Monthly/TCO/'
-slabel[6]='BF + HC0 + Adv8 ea035 '
-var[6]='Ozone' ; vpos[6]=0
-vunits[6]=' (DU)' ; vfactor[6]=1.
-vunits_integrated[6]=' DU/yr' ; vfactor_integrated[6]=1.
-vscale[6]=y2g ; vlevs[6]=[195+x*15 for x in lin_lev]
-vslice[6]=[0]   ; l_integrate_vert[6]=False
-
-# 7.
-source[7]='ea036'
-sourcedir[7]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/ea036/Monthly/TCO/'
-slabel[7]='BF + HC0 + Adv8 + LNOx4  ea036 '
-var[7]='Ozone' ; vpos[7]=0
-vunits[7]=' (DU)' ; vfactor[7]=1.
-vunits_integrated[7]=' DU/yr' ; vfactor_integrated[7]=1.
-vscale[7]=y2g ; vlevs[7]=[195+x*15 for x in lin_lev]
-vslice[7]=[0]   ; l_integrate_vert[7]=False
-
-# 8.
-source[8]='dz529'
-sourcedir[8]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/dz529/Monthly/TCO/'
-slabel[8]='CNTRL dz529 '
-var[8]='TCO' ; vpos[8]=0
-vunits[8]=' (DU)' ; vfactor[8]=1.
-vunits_integrated[8]=' DU' ; vfactor_integrated[8]=1.
-vscale[8]=y2g ; vlevs[8]=[195+x*15 for x in lin_lev]
-vslice[8]=[0]   ; l_integrate_vert[8]=False
-
-# 9.
-source[9]='dz588'
-sourcedir[9]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/dz588/Monthly/TCO/'
-slabel[9]='BugFix dz588 '
-var[9]='TCO' ; vpos[9]=0
-vunits[9]=' (DU)' ; vfactor[9]=1.
-vunits_integrated[9]=' DU/yr' ; vfactor_integrated[9]=1.
-vscale[9]=y2g ; vlevs[9]=[195+x*15 for x in lin_lev]   #[x*0.5 for x in lin_lev]
-vslice[9]=[0]   ; l_integrate_vert[9]=False
-
-# 10.
-source[10]='dz590'
-sourcedir[10]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/dz590/Monthly/TCO/'
-slabel[10]='BugFix + HetConf0 dz590 '
-var[10]='TCO' ; vpos[10]=0
-vunits[10]=' (DU)' ; vfactor[10]=1.
-vunits_integrated[10]=' DU/yr' ; vfactor_integrated[10]=1.
-vscale[10]=y2g ; vlevs[10]=[195+x*15 for x in lin_lev]   #[x*0.5 for x in lin_lev]
-vslice[10]=[0]   ; l_integrate_vert[10]=False
-
-# 11.
-source[11]='dz874'
-sourcedir[11]='/gws/nopw/j04/vision/mrrusso/UKESM2/Data/dz874/Monthly/TCO/'
-slabel[11]='HetConf0 dz874 '
-var[11]='TCO' ; vpos[11]=0
-vunits[11]=' (DU)' ; vfactor[11]=1.
-vunits_integrated[11]=' DU/yr' ; vfactor_integrated[11]=1.
-vscale[11]=y2g ; vlevs[11]=[195+x*15 for x in lin_lev]
-vslice[11]=[0]   ; l_integrate_vert[11]=False
-
-# 12.
-source[12]='du013'
-#sourcedir[12]='/gws/nopw/j04/ukca_vol2/2025-07-ukesm-eval/model_output/u-dr061/2005_2014_O3/u-dr061_upm.pp'
-sourcedir[12]='/gws/nopw/j04/vision/mrrusso/UKESM1.3/Data/du013/Monthly/TCO/'
-slabel[12]='control du013 '
-var[12]='TCO' ; vpos[12]=0
-vunits[12]=' (DU)' ; vfactor[12]=1.
-vunits_integrated[12]=' DU/yr' ; vfactor_integrated[12]=1.
-vscale[12]=y2g ; vlevs[12]=[195+x*15 for x in lin_lev]   #[x*0.5 for x in lin_lev]
-vslice[12]=[0]   ; l_integrate_vert[12]=False
-
-
-# 13.
-source[13]='dw467'
-#sourcedir[13]='/gws/nopw/j04/ukca_vol2/2025-07-ukesm-eval/model_output/u-dr226/2005_2014_O3/u-dr226_upm.pp'
-sourcedir[13]='/gws/nopw/j04/vision/mrrusso/UKESM1.3/Data/dw467/Monthly/TCO/'
-slabel[13]='test dw467 '
-var[13]='TCO' ; vpos[13]=0
-vunits[13]=' (DU)' ; vfactor[13]=1.
-vunits_integrated[13]=' DU/yr' ; vfactor_integrated[13]=1.
-vscale[13]=y2g ; vlevs[13]=[195+x*15 for x in lin_lev]   #[x*0.5 for x in lin_lev]
-vslice[13]=[0]   ; l_integrate_vert[13]=False
-
 
 ###############################################################################
 
@@ -227,10 +106,7 @@ if l_timeslice:
 for nn in range(len(select_source)):
     n=select_source[nn]
     print('Reading data from ',sourcedir[n]) 
-    try:
-        rdata=cf.read(sourcedir[n]+'*.nc')
-    except:
-        rdata=cf.read(sourcedir[n]+'*.pp')
+    rdata=cf.read(sourcedir[n])
     # Select variable in the file
     rdata=rdata[vpos[n]]
 
@@ -297,7 +173,6 @@ for nn in range(len(select_source)):
             lat=tdata.coordinate('latitude').array
             lon=tdata.coordinate('longitude').array
             area=area_km2(lat,lon)
-            #print(stop)
             for s in range(0,4):
                 season.append(sdata[seas_i[s]].mean(axis=0)*vfactor[n]/4.)
                 # Convert from flash/km2/yr to flashes/yr
@@ -377,8 +252,7 @@ for nn in range(len(select_source)):
             print(total_label)
         if l_label == 'Mean':
             total_label=str(round(total))+vunits_integrated[n]
-            mean_label=l_label+ ' (lat '+str(round(selected_lats[0]))+':'+str(round(selected_lats[1]))+') = '+ str(round(mean))+vunits_integrated[n]
-            #mean_label=str(round(mean))+vunits_integrated[n]
+            mean_label=l_label+' (lat '+str(round(selected_lats[0]))+':'+str(round(selected_lats[1]))+') = '+ str(round(mean))+vunits_integrated[n]
             print(mean_label)
 
     # Stop interactive display of the figure
@@ -411,13 +285,11 @@ for nn in range(len(select_source)):
 
     # Set levels and choose color scale
     mylev=vlevs[n]
-    #mylev=[0.0,0.01,0.1,1.,10.,20.,50.,60.,70.]
     mycol = matplotlib.colors.ListedColormap(vscale[n])
     # get discrete colormap
     mynorm = matplotlib.colors.BoundaryNorm(mylev, mycol.N, extend='both')
 
     # Add data
-    #ax1.contourf(lon, lat, data, norm=mynorm, cmap=mycol)
     mesh=ax1.pcolormesh(lon2d, lat2d, data, norm=mynorm, cmap=mycol,transform=ccrs.PlateCarree(),
             shading='auto')
     # Add legend at bottom
@@ -433,7 +305,6 @@ for nn in range(len(select_source)):
 
     if l_extra_label:
         ax1.text(-0.05, 1.05,elabel,transform=ax1.transAxes,ha="left", va="top",fontsize=24)
-
 
     # Get position/size of plot and work out position/size of colorbar relative to plot
     pos1 = ax1.get_position()
@@ -504,16 +375,6 @@ for nn in range(len(select_source)):
     #ax1.contourf(lon, lat, data, norm=mynorm, cmap=mycol)
     mesh=ax1.pcolormesh(lon2d, lat2d, pdata, norm=mynorm, cmap=mycol,transform=ccrs.PlateCarree(),
             shading='auto')
-##    # Add legend at bottom
-##    if add_label:
-##        if l_label == 'Mean':
-##            label=mean_label
-##        else:
-##            label=total_label
-##        if not (l_diff or l_ratio and nn==1):
-##            ax1.text(0.65, 0.022, label, transform=ax1.transAxes,
-##                 backgroundcolor='gainsboro', c='black', fontsize=9.5,
-##                 horizontalalignment='right', verticalalignment='bottom')
 
     if l_extra_label:
         ax1.text(-0.05, 1.05,elabel,transform=ax1.transAxes,ha="left", va="top",fontsize=24)
@@ -534,7 +395,7 @@ for nn in range(len(select_source)):
                             format=ticker.FuncFormatter(sci_fmt))
 
     if not (l_diff or l_ratio and nn==1):
-        cb2.set_label('% of total occurrence')
+        cb2.set_label(r'event $\cdot \, \mathrm{km}^{-2}$ %')
     if t_filename_label is not None:
         outfile=outdir+source[n]+'_'+var[n]+t_filename_label+'.png'
         if l_diff and nn == 1:
@@ -571,10 +432,7 @@ for nn in range(len(select_source)):
         title_s=[slabel[n][0:-2]+string for string in [': DJF',': MAM',': JJA',': SON']]
 
         for s in range(len(title_s)):
-            print(s)
             ax=axes[s]
-            # Define Axes (ax1) and choose aspect ratio and cartopy projection for map
-            #ax = plt.axes(projection=ccrs.EqualEarth(central_longitude=300))
             # Define region to plot as [lon1,lon2,lat1,lat2] (default=global plot)
             ax.set_global()
             # Add cartopy features
@@ -593,11 +451,6 @@ for nn in range(len(select_source)):
             # Create label with integrated value for plotting
             if l_label == 'Total':
                 total_label='Seasonal = '+ str(round(total_s[s],1))+'%'
-            # Add label at bottom
-            #if add_label:
-            #    ax.text(300,89.9,total_label, backgroundcolor='gainsboro', c='black', fontsize=9.5,
-            #            horizontalalignment='center',verticalalignment='bottom')
-
 
         # Manually define colour bar position
         # [left, bottom, width, height] in figure coordinates
@@ -608,7 +461,7 @@ for nn in range(len(select_source)):
         # Add colorbar
         cb = fig.colorbar(mesh, cax=cax, cmap=mycol, norm=mynorm,orientation='horizontal',
                     ticks=mylev,format=ticker.FuncFormatter(sci_fmt))
-        cb.set_label('% of total occurrence')
+        cb.set_label('$\mathrm{km}^{-2}$ %')
 
         if t_filename_label is not None:
             outfile=outdir+source[n]+'_SEAS_'+var[n]+t_filename_label+'.png'
